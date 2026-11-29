@@ -32,7 +32,9 @@ jobs:
         run: |
           mkdir -p dist
           for b in ${{ matrix.bins }}; do
-            cp "target/${{ matrix.target }}/release/$b" "dist/$b-${{ matrix.target }}"
+            base="${b%.exe}"
+            ext=""; case "$b" in *.exe) ext=".exe";; esac
+            cp "target/${{ matrix.target }}/release/$b" "dist/${base}-${{ matrix.target }}${ext}"
           done
       - uses: actions/upload-artifact@v4
         with:
