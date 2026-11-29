@@ -60,6 +60,8 @@ jobs:
         with:
           ndk-version: r27c
           add-to-path: false
+      - name: install cargo-ndk
+        run: cargo install cargo-ndk --locked
       - name: build .so for every ABI
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
