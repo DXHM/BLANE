@@ -148,7 +148,6 @@ fn main() {
                 };
                 let hub = Arc::clone(&hub);
                 let server_id = Arc::clone(&server_id);
-                let quiet = quiet;
                 std::thread::Builder::new()
                     .name(format!("blane-client-{}", peer))
                     .spawn(move || session::run(hub, server_id, stream, peer, quiet))

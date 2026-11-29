@@ -53,7 +53,10 @@ pub fn run(config: Config) {
         Some(n) => match sanitize_name(&n) {
             Some(clean) => clean,
             None => {
-                eprintln!("{} invalid nickname `{n}` (2-20 chars, no spaces)", ui::paint("error:", ui::RED));
+                eprintln!(
+                    "{} invalid nickname `{n}` (2-20 chars, no spaces)",
+                    ui::paint("error:", ui::RED)
+                );
                 std::process::exit(2);
             }
         },
@@ -98,7 +101,10 @@ pub fn run(config: Config) {
     }
 
     if let Err(e) = fs::create_dir_all(&config.downloads) {
-        eprintln!("{} cannot create download dir: {e}", ui::paint("warn:", ui::YELLOW));
+        eprintln!(
+            "{} cannot create download dir: {e}",
+            ui::paint("warn:", ui::YELLOW)
+        );
     }
 
     let mut keys = HashMap::new();
@@ -324,7 +330,11 @@ fn render(state: &mut Shared, msg: ServerMsg) {
             let handle = match File::create(&path) {
                 Ok(f) => f,
                 Err(e) => {
-                    println!("{} cannot create {}: {e}", ui::paint("error:", ui::RED), path.display());
+                    println!(
+                        "{} cannot create {}: {e}",
+                        ui::paint("error:", ui::RED),
+                        path.display()
+                    );
                     return;
                 }
             };
@@ -368,7 +378,11 @@ fn render(state: &mut Shared, msg: ServerMsg) {
                 }
             };
             if transfer.file.write_all(&bytes).is_err() {
-                println!("{} write failed for {}", ui::paint("error:", ui::RED), transfer.path.display());
+                println!(
+                    "{} write failed for {}",
+                    ui::paint("error:", ui::RED),
+                    transfer.path.display()
+                );
                 state.transfers.remove(&id);
                 return;
             }
@@ -378,17 +392,14 @@ fn render(state: &mut Shared, msg: ServerMsg) {
             let pct = (transfer.received * 100 / total) as u32;
             let prev_pct = (before * 100 / total) as u32;
             if pct / 10 != prev_pct / 10 {
-                print!(
-                    "\r{} {} {}%",
-                    ui::dim("receiving"),
-                    transfer.name,
-                    pct
-                );
+                print!("\r{} {} {}%", ui::dim("receiving"), transfer.name, pct);
                 let _ = io::stdout().flush();
             }
         }
 
-        ServerMsg::FileEnd { id, sha256, from, .. } => {
+        ServerMsg::FileEnd {
+            id, sha256, from, ..
+        } => {
             let Some(mut transfer) = state.transfers.remove(&id) else {
                 return;
             };
@@ -439,7 +450,11 @@ fn print_rooms(rooms: &[RoomInfo]) {
     println!("{} {}", ui::dim("rooms:"), ui::dim(&list));
 }
 
-fn handle_command(writer: &mut FrameWriter, shared: &Arc<Mutex<Shared>>, cmd: &str) -> Result<bool> {
+fn handle_command(
+    writer: &mut FrameWriter,
+    shared: &Arc<Mutex<Shared>>,
+    cmd: &str,
+) -> Result<bool> {
     let mut parts = cmd.splitn(2, ' ');
     let verb = parts.next().unwrap_or("").to_lowercase();
     let rest = parts.next().unwrap_or("").trim();
@@ -539,7 +554,10 @@ fn handle_command(writer: &mut FrameWriter, shared: &Arc<Mutex<Shared>>, cmd: &s
             let _ = io::stdout().flush();
         }
 
-        other => println!("{} unknown command `/{other}`, try /help", ui::paint("error:", ui::RED)),
+        other => println!(
+            "{} unknown command `/{other}`, try /help",
+            ui::paint("error:", ui::RED)
+        ),
     }
 
     Ok(true)
@@ -548,7 +566,11 @@ fn handle_command(writer: &mut FrameWriter, shared: &Arc<Mutex<Shared>>, cmd: &s
 fn send_room_text(writer: &mut FrameWriter, shared: &Arc<Mutex<Shared>>, text: &str) -> Result<()> {
     let (room, key, me) = {
         let state = shared.lock().unwrap();
-        (state.room.clone(), state.keys.get(&state.room).copied(), state.me.clone())
+        (
+            state.room.clone(),
+            state.keys.get(&state.room).copied(),
+            state.me.clone(),
+        )
     };
 
     let ts = now_ts();
@@ -670,12 +692,16 @@ fn send_file(writer: &mut FrameWriter, shared: &Arc<Mutex<Shared>>, path: &Path)
         sent += chunk.len() as u64;
         seq += 1;
 
-        let pct = if total == 0 { 100 } else { (sent * 100 / total as u64) as u32 };
-        if pct % 25 == 0 && pct != 0 && (seq % 8 == 0 || sent == total as u64) {
+        let pct = if total == 0 {
+            100
+        } else {
+            (sent * 100 / total as u64) as u32
+        };
+        if pct.is_multiple_of(25) && pct != 0 && (seq.is_multiple_of(8) || sent == total as u64) {
             print!("\r{} {}%", ui::dim("progress"), pct);
             let _ = io::stdout().flush();
         }
-        if seq % 40 == 0 {
+        if seq.is_multiple_of(40) {
             std::thread::sleep(std::time::Duration::from_millis(15));
         }
     }
@@ -736,7 +762,7 @@ fn load_identity(path: Option<&Path>) -> Identity {
         return Identity::generate();
     };
     if let Ok(secret) = fs::read_to_string(path) {
-        if let Some(id) = Identity::from_secret_base64(&secret).ok() {
+        if let Ok(id) = Identity::from_secret_base64(&secret) {
             return id;
         }
     }
@@ -747,7 +773,10 @@ fn load_identity(path: Option<&Path>) -> Identity {
         }
     }
     if let Err(e) = fs::write(path, id.secret_base64()) {
-        eprintln!("{} cannot save identity: {e}", ui::paint("warn:", ui::YELLOW));
+        eprintln!(
+            "{} cannot save identity: {e}",
+            ui::paint("warn:", ui::YELLOW)
+        );
     } else {
         println!(
             "{} new identity saved to {} (fp {})",

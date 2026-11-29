@@ -5,10 +5,10 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::time::Duration;
 
+use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use blane_core::crypto::{self, Identity};
 use blane_core::frame::{client_connect, ClientSession, FrameReader};
 use blane_core::protocol::{ClientMsg, ServerMsg};
-use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 
 use crate::hub::Hub;
 use crate::session;
@@ -79,9 +79,11 @@ fn two_clients_chat_rooms_and_files() {
     let bob_joined: ServerMsg = bob.reader.recv().unwrap();
     assert!(matches!(bob_joined, ServerMsg::Joined { .. }));
 
-    let presence = wait_for(&mut alice.reader, "bob join", |m| {
-        matches!(m, ServerMsg::Presence { event, .. } if event == "join")
-    });
+    let presence = wait_for(
+        &mut alice.reader,
+        "bob join",
+        |m| matches!(m, ServerMsg::Presence { event, .. } if event == "join"),
+    );
     assert!(matches!(presence, ServerMsg::Presence { .. }));
 
     // Room chat
@@ -215,9 +217,11 @@ fn two_clients_chat_rooms_and_files() {
             room: "team".into(),
         })
         .unwrap();
-    let joined_team = wait_for(&mut bob.reader, "joined team", |m| {
-        matches!(m, ServerMsg::Joined { room, .. } if room == "team")
-    });
+    let joined_team = wait_for(
+        &mut bob.reader,
+        "joined team",
+        |m| matches!(m, ServerMsg::Joined { room, .. } if room == "team"),
+    );
     assert!(matches!(joined_team, ServerMsg::Joined { .. }));
 
     bob.writer.send(&ClientMsg::Rooms).unwrap();

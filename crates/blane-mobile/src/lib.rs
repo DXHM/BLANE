@@ -13,6 +13,11 @@
 //! The `jni` feature additionally exposes `Java_com_dxhm_blane_Native_*`
 //! entry points used by the sample app in `android/`.
 
+// The C ABI hands raw pointers across the FFI boundary on purpose: every entry
+// point validates the handle before using it, which is why the pointer casts are
+// allowed crate-wide instead of marking the whole exported API `unsafe`.
+#![allow(clippy::not_unsafe_ptr_arg_deref)]
+
 use std::collections::{HashMap, VecDeque};
 use std::ffi::{c_char, CStr, CString};
 use std::fs::{self, File};
@@ -339,7 +344,8 @@ fn engine_start(config_json: &str) -> Result<*const Engine, String> {
     } else {
         format!("{}:{}", cfg.server, blane_core::DEFAULT_PORT)
     };
-    let stream = TcpStream::connect(&address).map_err(|e| format!("cannot reach {address}: {e}"))?;
+    let stream =
+        TcpStream::connect(&address).map_err(|e| format!("cannot reach {address}: {e}"))?;
     let session = client_connect(
         stream.try_clone().map_err(|e| e.to_string())?,
         &identity,

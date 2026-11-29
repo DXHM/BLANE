@@ -71,7 +71,9 @@ impl DiscoveryState {
 pub fn spawn_responder(port: u16, state: Arc<DiscoveryState>, stop: Arc<AtomicBool>) -> Result<()> {
     let socket = UdpSocket::bind(("0.0.0.0", port))
         .map_err(|e| Error::protocol(format!("discovery bind {port}: {e}")))?;
-    socket.set_read_timeout(Some(Duration::from_millis(500))).ok();
+    socket
+        .set_read_timeout(Some(Duration::from_millis(500)))
+        .ok();
 
     thread::Builder::new()
         .name("blane-discovery".into())
@@ -86,7 +88,9 @@ pub fn spawn_responder(port: u16, state: Arc<DiscoveryState>, stop: Arc<AtomicBo
                             }
                         }
                     }
-                    Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => {}
+                    Err(e)
+                        if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => {
+                    }
                     Err(_) => break,
                 }
             }
@@ -107,7 +111,9 @@ pub struct Found {
 pub fn scan(discovery_port: u16, timeout: Duration) -> Result<Vec<Found>> {
     let socket = UdpSocket::bind(("0.0.0.0", 0))?;
     socket.set_broadcast(true)?;
-    socket.set_read_timeout(Some(Duration::from_millis(120))).ok();
+    socket
+        .set_read_timeout(Some(Duration::from_millis(120)))
+        .ok();
 
     let target = SocketAddr::from(([255, 255, 255, 255], discovery_port));
     // Send a few probes, some NICs drop the first broadcast after wake-up.
@@ -135,7 +141,7 @@ pub fn scan(discovery_port: u16, timeout: Duration) -> Result<Vec<Found>> {
             Err(e) => return Err(Error::Io(e)),
         }
     }
-    found.sort_by(|a, b| a.ip.cmp(&b.ip));
+    found.sort_by_key(|f| f.ip);
     Ok(found)
 }
 

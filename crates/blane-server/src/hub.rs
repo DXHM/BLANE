@@ -118,8 +118,7 @@ impl Hub {
     ) -> Result<(u64, Receiver<Outgoing>, Vec<ServerMsg>)> {
         let clean_name = sanitize_name(name)
             .ok_or_else(|| Error::protocol("invalid nickname (2-20 chars, no spaces)"))?;
-        let clean_room =
-            sanitize_room(room).ok_or_else(|| Error::protocol("invalid room name"))?;
+        let clean_room = sanitize_room(room).ok_or_else(|| Error::protocol("invalid room name"))?;
 
         let (tx, rx) = mpsc::channel();
 
@@ -127,7 +126,11 @@ impl Hub {
         if state.clients.len() >= self.max_clients {
             return Err(Error::protocol("relay is full"));
         }
-        if state.clients.values().any(|c| c.name.eq_ignore_ascii_case(&clean_name)) {
+        if state
+            .clients
+            .values()
+            .any(|c| c.name.eq_ignore_ascii_case(&clean_name))
+        {
             return Err(Error::protocol(format!("nickname `{clean_name}` is taken")));
         }
 
@@ -144,11 +147,14 @@ impl Hub {
         state.clients.insert(id, handle);
 
         {
-            let room = state.rooms.entry(clean_room.clone()).or_insert_with(|| Room {
-                members: HashSet::new(),
-                topic: None,
-                history: VecDeque::new(),
-            });
+            let room = state
+                .rooms
+                .entry(clean_room.clone())
+                .or_insert_with(|| Room {
+                    members: HashSet::new(),
+                    topic: None,
+                    history: VecDeque::new(),
+                });
             room.members.insert(id);
         }
 
@@ -227,7 +233,12 @@ impl Hub {
         let clean = sanitize_name(new_name)
             .ok_or_else(|| Error::protocol("invalid nickname (2-20 chars, no spaces)"))?;
         let mut state = self.state.lock().unwrap();
-        if state.clients.contains_key(&id) && state.clients.values().any(|c| c.id != id && c.name.eq_ignore_ascii_case(&clean)) {
+        if state.clients.contains_key(&id)
+            && state
+                .clients
+                .values()
+                .any(|c| c.id != id && c.name.eq_ignore_ascii_case(&clean))
+        {
             return Err(Error::protocol(format!("nickname `{clean}` is taken")));
         }
         let rooms: Vec<String> = state
@@ -360,7 +371,14 @@ impl Hub {
 
     pub fn push_members(&self, room: &str) {
         let members = self.members(room);
-        self.broadcast_room(room, ServerMsg::Members { room: room.to_string(), members }, None);
+        self.broadcast_room(
+            room,
+            ServerMsg::Members {
+                room: room.to_string(),
+                members,
+            },
+            None,
+        );
     }
 
     pub fn members(&self, room: &str) -> Vec<Member> {
@@ -410,11 +428,14 @@ impl Hub {
             if !state.clients.contains_key(&id) {
                 return Err(Error::protocol("unknown client"));
             }
-            let room = state.rooms.entry(room_name.clone()).or_insert_with(|| Room {
-                members: HashSet::new(),
-                topic: None,
-                history: VecDeque::new(),
-            });
+            let room = state
+                .rooms
+                .entry(room_name.clone())
+                .or_insert_with(|| Room {
+                    members: HashSet::new(),
+                    topic: None,
+                    history: VecDeque::new(),
+                });
             if !room.members.insert(id) {
                 return Err(Error::protocol("already in that room"));
             }
@@ -486,7 +507,15 @@ impl Hub {
     }
 
     /// Store a text message in room history (bounded).
-    pub fn remember(&self, room: &str, from: &str, text: Option<String>, enc: Option<String>, ts: u64, mid: &str) {
+    pub fn remember(
+        &self,
+        room: &str,
+        from: &str,
+        text: Option<String>,
+        enc: Option<String>,
+        ts: u64,
+        mid: &str,
+    ) {
         let mut state = self.state.lock().unwrap();
         if let Some(room) = state.rooms.get_mut(room) {
             room.history.push_back(HistoryItem {
@@ -504,6 +533,7 @@ impl Hub {
     }
 
     /// Register a transfer so chunks can be validated against its owner.
+    #[allow(clippy::too_many_arguments)]
     pub fn start_transfer(
         &self,
         id: &str,
@@ -558,7 +588,11 @@ impl Hub {
         Ok((transfer.room.clone(), transfer.to.clone()))
     }
 
-    pub fn finish_transfer(&self, id: &str, owner: u64) -> Result<(Option<String>, Option<String>)> {
+    pub fn finish_transfer(
+        &self,
+        id: &str,
+        owner: u64,
+    ) -> Result<(Option<String>, Option<String>)> {
         let mut state = self.state.lock().unwrap();
         match state.transfers.get(id) {
             Some(t) if t.owner == owner => {
@@ -581,7 +615,11 @@ impl Hub {
         state.transfers.get(id).map(|t| t.sha256.clone())
     }
 
-    pub fn cancel_transfer(&self, id: &str, owner: u64) -> Result<(Option<String>, Option<String>)> {
+    pub fn cancel_transfer(
+        &self,
+        id: &str,
+        owner: u64,
+    ) -> Result<(Option<String>, Option<String>)> {
         self.finish_transfer(id, owner)
     }
 }

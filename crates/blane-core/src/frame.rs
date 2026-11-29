@@ -61,15 +61,17 @@ pub struct FrameReader {
 impl FrameReader {
     pub fn recv_bytes(&mut self) -> Result<Vec<u8>> {
         let mut header = [0u8; 8];
-        self.input.read_exact(&mut header).map_err(|e| match e.kind() {
-            std::io::ErrorKind::UnexpectedEof => Error::Closed,
-            _ => Error::Io(e),
-        })?;
+        self.input
+            .read_exact(&mut header)
+            .map_err(|e| match e.kind() {
+                std::io::ErrorKind::UnexpectedEof => Error::Closed,
+                _ => Error::Io(e),
+            })?;
         if header[..4] != FRAME_MAGIC {
             return Err(Error::protocol("bad frame magic (protocol mismatch?)"));
         }
         let len = u32::from_be_bytes([header[4], header[5], header[6], header[7]]) as usize;
-        if len < 16 || len > MAX_FRAME {
+        if !(16..=MAX_FRAME).contains(&len) {
             return Err(Error::protocol(format!("bad frame length {len}")));
         }
         let mut body = vec![0u8; len];
@@ -314,9 +316,7 @@ mod tests {
                 .unwrap();
             session
                 .writer
-                .send(&ServerMsg::Notice {
-                    text: "ok".into(),
-                })
+                .send(&ServerMsg::Notice { text: "ok".into() })
                 .unwrap();
         });
 

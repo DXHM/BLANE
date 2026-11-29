@@ -34,7 +34,13 @@ impl Flood {
     }
 }
 
-pub fn run(hub: Arc<Hub>, identity: Arc<Identity>, stream: TcpStream, peer: SocketAddr, quiet: bool) {
+pub fn run(
+    hub: Arc<Hub>,
+    identity: Arc<Identity>,
+    stream: TcpStream,
+    peer: SocketAddr,
+    quiet: bool,
+) {
     let ctrl = match stream.try_clone() {
         Ok(s) => Arc::new(s),
         Err(e) => {
@@ -79,7 +85,9 @@ pub fn run(hub: Arc<Hub>, identity: Arc<Identity>, stream: TcpStream, peer: Sock
     let writer = spawn_writer(session.writer, rx, Arc::clone(&hub), id);
     let _ = writer;
 
-    let name = hub.client_name(id).unwrap_or_else(|| session.hello.name.clone());
+    let name = hub
+        .client_name(id)
+        .unwrap_or_else(|| session.hello.name.clone());
     let room = session.hello.room.clone();
     for msg in initial {
         hub.send(id, msg);
@@ -253,7 +261,12 @@ fn dispatch(
         }
 
         ClientMsg::Rooms => {
-            hub.send(id, ServerMsg::Rooms { rooms: hub.room_list() });
+            hub.send(
+                id,
+                ServerMsg::Rooms {
+                    rooms: hub.room_list(),
+                },
+            );
         }
 
         ClientMsg::Nick { name: new_name } => {

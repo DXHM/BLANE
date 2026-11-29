@@ -86,7 +86,10 @@ impl Identity {
 /// Short fingerprint of a raw public key.
 pub fn fingerprint_of(public_key: &[u8]) -> String {
     let digest = Sha256::digest(public_key);
-    format!("{:02x}{:02x}-{:02x}{:02x}", digest[0], digest[1], digest[2], digest[3])
+    format!(
+        "{:02x}{:02x}-{:02x}{:02x}",
+        digest[0], digest[1], digest[2], digest[3]
+    )
 }
 
 /// Per-connection directional keys.
