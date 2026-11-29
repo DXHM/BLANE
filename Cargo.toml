@@ -1,12 +1,35 @@
-[package]
-name = "BLANE"
-version = "0.1.0"
+[workspace]
+members = [
+    "crates/blane-core",
+    "crates/blane-server",
+    "crates/blane-client",
+    "crates/blane-mobile",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.0"
 edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/DXHM/BLANE"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[workspace.dependencies]
+blane-core = { path = "crates/blane-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+sha2 = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+base64 = "0.22"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
 
-[dependencies]
-rust-crypto = "^0.2"
-gtk = "0.9"
-ring = "0.16"
-glib-sys = "0.10.1"
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

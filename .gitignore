@@ -1,1 +1,8 @@
 /target
+/dist
+/Doubao
+blane_downloads/
+*.key
+android/app/src/main/jniLibs
+android/.gradle
+android/local.properties

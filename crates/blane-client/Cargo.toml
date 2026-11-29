@@ -1,0 +1,17 @@
+[package]
+name = "blane-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "BLANE terminal client: rooms, direct messages, file transfer, LAN discovery"
+
+[[bin]]
+name = "blane-client"
+path = "src/main.rs"
+
+[dependencies]
+blane-core.workspace = true
+clap.workspace = true
+base64.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
