@@ -5,6 +5,7 @@
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](/LICENSE.txt)
 [![Rust](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20Android-green.svg)](#platforms)
+[![CI](https://github.com/DXHM/BLANE/actions/workflows/ci.yml/badge.svg)](https://github.com/DXHM/BLANE/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-13%20passing-brightgreen.svg)](#testing)
 
 A tiny relay + terminal client for chatting, direct messaging and sharing files
@@ -172,7 +173,9 @@ secret and rotate it per event.
 | Any | library | `blane-mobile` C ABI / JNI |
 
 Prebuilt binaries for every tag live in the
-[Releases](https://github.com/DXHM/BLANE/releases) page. CI
+[Releases](https://github.com/DXHM/BLANE/releases) page —
+[v0.2.0](https://github.com/DXHM/BLANE/releases/tag/v0.2.0) ships Linux, Windows
+and Android artifacts. CI
 (`.github/workflows/ci.yml`) cross-checks Linux, Windows and Android on every
 push; `release.yml` attaches the artifacts to a GitHub Release.
 

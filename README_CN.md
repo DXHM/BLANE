@@ -6,6 +6,7 @@
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](/LICENSE.txt)
 [![Rust](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20Android-green.svg)](#平台支持)
+[![CI](https://github.com/DXHM/BLANE/actions/workflows/ci.yml/badge.svg)](https://github.com/DXHM/BLANE/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-13%20passing-brightgreen.svg)](#测试)
 
 一个中继 + 终端客户端，用于局域网内的群聊、私聊与文件传输：**X25519 握手**、
@@ -163,7 +164,9 @@ cargo build --release
 | Android arm64 / armv7 / x86_64 | `libblane_mobile.so` | Android NDK + `cargo-ndk` |
 | 任意 | 库 | `blane-mobile` 的 C ABI / JNI |
 
-每个 tag 的预编译产物在 [Releases](https://github.com/DXHM/BLANE/releases) 页面。
+每个 tag 的预编译产物在 [Releases](https://github.com/DXHM/BLANE/releases) 页面，
+[v0.2.0](https://github.com/DXHM/BLANE/releases/tag/v0.2.0) 已包含 Linux、Windows 与
+Android 三套产物。
 CI（`.github/workflows/ci.yml`）每次提交都会交叉编译 Linux / Windows / Android；
 `release.yml` 会把产物挂到 GitHub Release 上。
 
