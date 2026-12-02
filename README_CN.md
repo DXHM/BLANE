@@ -11,23 +11,24 @@
 
 一个中继 + 终端客户端，用于局域网内的群聊、私聊与文件传输：**X25519 握手**、
 **ChaCha20-Poly1305 传输加密**、**可选的端到端加密房间**。不依赖 OpenSSL、不依赖
-GTK，也不需要任何系统库，每个平台一个可执行文件。
+GTK，不需要任何系统库，全平台
 
 ![BLANE 演示](docs/images/blane-demo.gif)
 
-*同一中继上的两个客户端：E2EE 房间消息、280 KB 文件的 SHA-256 校验传输、切换房间、
-ping。画面由真实运行日志渲染（`docs/images/demo-chat.png`、`docs/images/demo-server.png`）。*
+
 
 ---
 
-## 立项故事
+## 关于本项目
 
-这个项目诞生在某次 CTF 线下赛（🚄⛰💧☔）之后。现场断网、时间紧张，队伍分散在场馆
-不同角落，想交换一句提示、传一个 payload 或者一个文件，只能靠 U 盘、喊话和临时热点。
-BLANE 就是那天想要的东西：起一个中继，大家从终端连进来，链路上全程加密。
+此项目立项想法是在某次CTF线下赛(🚄⛰💧☔)后产生的，疫情期间参加过的很多CTF以线上赛为主，开放后也是和队友们都第一次参加线下CTF比赛。我的团队由于对赛制缺乏了解和提前准备，对于客场分布情况及影响沟通效率都存在问题。比赛现场禁用互联网并且时间紧迫，也会给团队间的沟通交流，资料共享，协同合作产生很多障碍，耽误很多时间。由此我产生了自己编写一个应用于局域网内实现便捷通信的程序，可以在这种类似的场景下派上用场，不定时更新并将一些功能完善进去。
++ 本项目为基于Rust编写，一个局域网聊天工具，用于局域网设备间的日常通讯。
 
-第一版（v0.1）是个半成品：OpenSSL 的 RSA、UDP 明文广播、一个根本编不过的 GTK 壳，
-协议只会传裸字符串。**v0.2 是一次彻底的重写**，内容见下。
+该项目旨在为中小型团队成员在局域网内提供一个方便快捷，安全且轻量化的聊天体验。
+
+各位师傅如果什么想法欢迎issue，求关注求star！感谢您的支持，欢迎各位大佬贡献代码，佛系更新。
+
+欢迎催更，下次一定😋！
 
 ## 功能特点
 
@@ -205,7 +206,7 @@ scripts/               构建脚本（全平台 / Android）
 
 ## 贡献
 
-欢迎 issue 和 PR —— 尤其欢迎协议评审、Android UI 和帧层 fuzzing。提交前请跑
+欢迎 issue 和 PR —— 尤其欢迎协议评审、Android UI 和帧层 fuzzing。提交前请先
 `cargo fmt`、`cargo clippy`、`cargo test`。
 
 [<img alt="DXHM" src="https://avatars.githubusercontent.com/u/69539047?v=4" width="90">](https://github.com/dxhm)
@@ -214,7 +215,6 @@ scripts/               构建脚本（全平台 / Android）
 
 [![GPLv3+](https://www.gnu.org/graphics/gplv3-or-later.png)](https://www.gnu.org/licenses/gpl-3.0.txt)
 
-GPL-3.0-or-later，见 [LICENSE.txt](/LICENSE.txt)。
 
 ## 打赏 ☕
 
